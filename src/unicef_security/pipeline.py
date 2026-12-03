@@ -64,8 +64,8 @@ def user_details(strategy, details, backend, user=None, *args, **kwargs):
     """Update the user see what the property to map by is here updates_available = False."""
     if user:
         user.username = user.email
-        user.first_name = details["first_name"]
-        user.last_name = details["last_name"]
+        user.first_name = details.get("first_name") or user.first_name or ""
+        user.last_name = details.get("last_name") or user.last_name or ""
         user.set_unusable_password()
         user.save()
 
