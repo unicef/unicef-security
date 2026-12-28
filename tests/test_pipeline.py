@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from social_django.utils import load_backend, load_strategy
 
 import pytest
@@ -64,7 +66,7 @@ def test_social_details(auth_user, backend, details, response):
 @pytest.mark.django_db
 def test_social_details_with_user(auth_user, backend, details, response):
     return_dict = social_details(backend, details, response, user=auth_user)
-    assert return_dict.url == f"/security/unauthorized/?eu={auth_user.email}&msgc=alreadyauthenticated"
+    assert return_dict.url == f"/security/unauthorized/?eu={quote(auth_user.email)}&msgc=alreadyauthenticated"
 
 
 @pytest.mark.django_db

@@ -31,16 +31,16 @@ def test_user_data_unverified_malformed_token_raises(mock_decode):
             )
 
 
-@patch("unicef_security.backends.jwt.decode")
-def test_user_data_dev_default_disables_verification(mock_decode, settings):
-    mock_decode.return_value = {"sub": "123"}
+@patch.object(AzureADTenantOAuth2, "user_data")
+def test_user_data_default_verifies_signature(mock_user_data, settings):
+    mock_user_data.return_value = {"sub": "123"}
     environ = os.environ.copy()
     environ.pop("OAUTH2_VERIFY", None)
     with patch.dict(os.environ, environ, clear=True):
         settings.DEBUG = True
         result = UNICEFAzureADTenantOAuth2Ext().user_data("the-id-token")
     assert result == {"sub": "123"}
-    mock_decode.assert_called_once()
+    mock_user_data.assert_called_once_with("the-id-token")
 
 
 @patch.object(AzureADTenantOAuth2, "user_data")

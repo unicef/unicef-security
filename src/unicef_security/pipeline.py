@@ -16,7 +16,8 @@ def social_details(backend, details, response, *args, **kwargs):
     if user:
         # here we are preventing messing up between current us and social user
         unauthorized = reverse("unicef_security:unauthorized")
-        return HttpResponseRedirect(f"{unauthorized}?eu={user.email}&msgc=alreadyauthenticated")
+        email = quote(user.email or "")
+        return HttpResponseRedirect(f"{unauthorized}?eu={email}&msgc=alreadyauthenticated")
 
     resp["details"]["idp"] = response.get("idp")
 

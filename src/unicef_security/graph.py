@@ -31,6 +31,11 @@ DJANGOUSERMAP = {
 ADMIN_EMAILS = [i[1] for i in settings.ADMINS]
 
 
+def _escape_odata(value):
+    """Escape a value for use in an OData string literal."""
+    return str(value).replace("'", "''")
+
+
 def default_group(**kwargs):
     is_new = kwargs.get("is_new", False)
     user = kwargs.get("user")
@@ -150,7 +155,7 @@ class Synchronizer:
         self.echo = echo or (lambda lmn: True)
 
     def get_token(self):
-        if not self.id and self.secret:  # pragma: no cover
+        if not (self.id and self.secret):  # pragma: no cover
             raise ValueError("Configure AZURE_CLIENT_ID and/or AZURE_CLIENT_SECRET")
         post_dict = {
             "grant_type": "client_credentials",
@@ -160,8 +165,8 @@ class Synchronizer:
         }
         response = requests.post(f"{config.AZURE_URL}/unicef.org/oauth2/token", post_dict, timeout=60)
         if response.status_code != 200:  # pragma: no cover
-            logger.error(f"Unable to fetch token from Azure. {response.status_code} {response.content}")
-            raise BaseException(f"Error during token retrieval: {response.status_code} {response.content}")
+            logger.error("Unable to fetch token from Azure. %s", response.status_code)
+            raise RuntimeError(f"Error during token retrieval: {response.status_code}")
         jresponse = response.json()
         return jresponse["access_token"]
 
@@ -238,7 +243,7 @@ class Synchronizer:
         for field, filter_template in field_map.items():
             value = getattr(record, field, None)
             if value:
-                filters.append(filter_template.format(value=value))
+                filters.append(filter_template.format(value=_escape_odata(value)))
 
         page = self.get_page(url + " or ".join(filters), single=True)
         return page["value"]
@@ -248,7 +253,7 @@ class Synchronizer:
 
         https://graph.microsoft.com/v1.0/users?$filter=mail eq 'sapostolico@unicef.org'
         """
-        url = "%s?$filter=mail eq '%s'" % (self._baseurl, email)
+        url = "%s?$filter=mail eq '%s'" % (self._baseurl, _escape_odata(email))
         page = self.get_page(url, single=True)
         return page["value"]
 

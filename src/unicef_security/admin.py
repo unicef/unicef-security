@@ -142,7 +142,7 @@ class UserAdminPlus(ExtraButtonsMixin, UserAdmin):
 
     is_linked.boolean = True
 
-    @button(label="Sync")
+    @button(label="Sync", permissions=is_superuser)
     def sync_user(self, request, pk):
         obj = self.get_object(request, pk)
         try:
@@ -184,7 +184,7 @@ class UserAdminPlus(ExtraButtonsMixin, UserAdmin):
         except ValueError as e:  # pragma: no cover
             self.message_user(request, str(e), messages.ERROR)
 
-    @button()
+    @button(permissions=is_superuser)
     def load(self, request):
         opts = self.model._meta
         ctx = {
@@ -204,7 +204,8 @@ class UserAdminPlus(ExtraButtonsMixin, UserAdmin):
                 emails = form.cleaned_data["emails"].split()
                 total_results = SyncResult()
                 for email in emails:
-                    result = synchronizer.fetch_users("startswith(mail,'%s')" % email, callback=default_group)
+                    safe_email = email.replace("'", "''")
+                    result = synchronizer.fetch_users(f"startswith(mail,'{safe_email}')", callback=default_group)
                     total_results += result
                 self.message_user(
                     request,

@@ -1,6 +1,5 @@
 import os
 
-from django.conf import settings
 from django.contrib.auth.backends import ModelBackend
 import jwt
 from social_core.backends.azuread_tenant import AzureADTenantOAuth2
@@ -14,7 +13,7 @@ class UNICEFAzureADTenantOAuth2Ext(AzureADTenantOAuth2):
         if "OAUTH2_VERIFY" in os.environ:
             verify = os.environ["OAUTH2_VERIFY"].lower() in ("true", "1", "yes")
         else:
-            verify = not getattr(settings, "DEBUG", False)
+            verify = True
 
         if verify:
             return super().user_data(access_token, *args, **kwargs)

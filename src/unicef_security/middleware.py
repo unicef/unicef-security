@@ -27,7 +27,10 @@ class UNICEFSocialAuthExceptionMiddleware(SocialAuthExceptionMiddleware):
         # Timestamp: 2018-11-13 11:37:56Z\r\n']
         error_description = request.GET.get("error_description", None)
         if (
-            error == "access_denied" and isinstance(error_description, Iterable) and "AADB2C90118" in error_description
+            error == "access_denied"
+            and isinstance(error_description, Iterable)
+            and "AADB2C90118" in error_description
+            and strategy
         ):  # pragma: no cover
             auth_class = AzureADB2COAuth2()
             redirect_home = auth_class.get_redirect_uri()
@@ -47,5 +50,6 @@ class UNICEFSocialAuthExceptionMiddleware(SocialAuthExceptionMiddleware):
         if error is None:  # pragma: no cover
             return settings.LOGIN_URL
 
-        strategy = getattr(request, "social_strategy", None)
+        if not strategy:
+            return settings.LOGIN_URL
         return strategy.setting("LOGIN_ERROR_URL") + "?msgc=loginerror"
