@@ -1,6 +1,10 @@
 Release 1.13.0
 ------------------------------
 * admin login form shown when a ModelBackend is configured in AUTHENTICATION_BACKENDS (replaces LOGIN_ENABLED setting)
+* hardened Azure Graph sync: escaped OData filter values and fixed token credential/response handling
+* OAuth2 JWT signatures verified by default (disable only with explicit `OAUTH2_VERIFY=false`)
+* guarded missing `social_strategy` in auth exception middleware
+* restricted admin Graph sync/load actions to superusers
 
 Release 1.12.2
 ------------------------------
