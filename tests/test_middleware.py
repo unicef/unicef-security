@@ -1,4 +1,5 @@
 import mock
+from django.conf import settings
 from social_core.exceptions import AuthCanceled
 
 from unicef_security.middleware import UNICEFSocialAuthExceptionMiddleware
@@ -22,3 +23,13 @@ def test_middleware(django_app):
     get_response = mock.MagicMock()
     response = middleware.process_exception(request, AuthCanceled)
     assert get_response.return_value, response
+
+
+def test_middleware_no_strategy():
+    request = mock.MagicMock()
+    request.GET = {"error": "access_denied", "error_description": "some error"}
+    request.social_strategy = None
+
+    middleware = UNICEFSocialAuthExceptionMiddleware(get_response=mock.MagicMock())
+    response = middleware.get_redirect_uri(request, AuthCanceled("backend"))
+    assert response == settings.LOGIN_URL

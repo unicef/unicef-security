@@ -15,7 +15,7 @@ from admin_extra_buttons.mixins import ExtraButtonsMixin
 from .config import UNICEF_EMAIL
 from .graph import default_group, Synchronizer, SyncResult
 
-if typing.TYPE_CHECKING:
+if typing.TYPE_CHECKING:  # pragma: no cover
     from django.http import HttpRequest
 
 logger = logging.getLogger(__name__)

@@ -2,7 +2,7 @@ import os
 from typing import Any
 import typing
 
-if typing.TYPE_CHECKING:
+if typing.TYPE_CHECKING:  # pragma: no cover
     from django.http import HttpRequest
 
 
