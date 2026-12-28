@@ -10,14 +10,14 @@ from unicef_security.graph import Synchronizer
 @VCR.use_cassette(str(Path(__file__).parent / "vcr_cassettes/test_token.yml"))
 @pytest.mark.skipif(os.environ.get("CIRCLECI") == "true", reason="Skip in CirlceCI")
 def test_token():
-    s = Synchronizer()
+    s = Synchronizer(identifier="fake-id", secret="fake-secret")
     assert s.access_token
 
 
 @pytest.mark.xfail
 @VCR.use_cassette(str(Path(__file__).parent / "vcr_cassettes/test_user_data.yml"))
 def test_user_data():
-    s = Synchronizer()
+    s = Synchronizer(identifier="fake-id", secret="fake-secret")
     info = s.get_user("sapostolico@unicef.org")
     assert info["displayName"]
     assert info["givenName"]

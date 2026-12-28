@@ -59,7 +59,7 @@ def get_details(email):
 @responses.activate
 def test_get_user(django_app):
     responses._add_from_file(file_path="tests/vcr_cassettes/get_user.yaml")
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     synchronizer.get_user("ddinicola@unicef.org")
 
 
@@ -68,7 +68,7 @@ def test_get_user(django_app):
 def test_sync_user(django_app):
     responses._add_from_file(file_path="tests/vcr_cassettes/sync_user.yaml")
     user = UserFactory(username="ddinicola@unicef.org", azure_id="12345678-aaaa-bbbb-cccc-123456789012")
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     synchronizer.sync_user(user)
     user.refresh_from_db()
     assert user.first_name == "Domenico"
@@ -78,7 +78,7 @@ def test_sync_user(django_app):
 @responses.activate
 def test_fetch_users():
     responses._add_from_file(file_path="tests/vcr_cassettes/fetch_users.yaml")
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     synchronizer.fetch_users("startswith(mail,'ddinicola')")
     assert User.objects.get(username="ddinicola@unicef.org")
 
@@ -88,7 +88,7 @@ def test_fetch_users():
 def test_search_users():
     responses._add_from_file(file_path="tests/vcr_cassettes/search_users.yaml")
     user = UserFactory(email="ddinicola@unicef.org", first_name="Domenik", last_name="Di Nicola")
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     resp = synchronizer.search_users(user)
     assert len(resp) == 1
     assert resp[0]["displayName"] == "Domenico Di Nicola"
@@ -97,7 +97,7 @@ def test_search_users():
 @responses.activate
 def test_filter_users_by_email():
     responses._add_from_file(file_path="tests/vcr_cassettes/filter_users_by_email.yaml")
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     resp = synchronizer.filter_users_by_email("ddinicola@unicef.org")
     assert len(resp) == 1
     assert resp[0]["displayName"] == "Domenico Di Nicola"
@@ -108,7 +108,7 @@ def test_filter_users_by_email():
 def test_sync_synchronize(django_app):
     responses._add_from_file(file_path="tests/vcr_cassettes/synchronizer.yaml")  # cassette changed manually
     assert User.objects.count() == 0
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     synchronizer.synchronize(max_records=20)
     assert User.objects.count() == 4
 
@@ -118,7 +118,7 @@ def test_sync_synchronize(django_app):
 def test_resume():
     responses._add_from_file(file_path="tests/vcr_cassettes/synchronizer.yaml")  # cassette changed manually
     assert User.objects.count() == 0
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     synchronizer.resume(
         max_records=20,
         delta_link="https://graph.microsoft.com/v1.0/users/delta_changed_manually",
@@ -286,7 +286,7 @@ def test_get_unicef_user_by_username(backend):
 @responses.activate
 def test_synchronize_with_callback():
     responses._add_from_file(file_path="tests/vcr_cassettes/synchronizer.yaml")
-    synchronizer = Synchronizer()
+    synchronizer = Synchronizer(identifier="fake-id", secret="fake-secret")
     callback_results = []
     synchronizer.synchronize(max_records=20, callback=lambda **kwargs: callback_results.append(kwargs))
     assert callback_results
