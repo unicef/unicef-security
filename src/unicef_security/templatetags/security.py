@@ -16,3 +16,12 @@ def ad_backend():
 @register.simple_tag
 def settings_value(name):
     return getattr(settings, name, "")
+
+
+@register.simple_tag
+def has_model_backend():
+    model_backends = (
+        "django.contrib.auth.backends.ModelBackend",
+        "unicef_security.backends.SuperuserModelBackend",
+    )
+    return any(backend in model_backends for backend in settings.AUTHENTICATION_BACKENDS)

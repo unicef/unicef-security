@@ -2,9 +2,8 @@
 {% load i18n security %}
 
 {% block content %}
-    {% settings_value "LOGIN_ENABLED" as login_enabled %}
-    {% settings_value "DEBUG" as debug %}
-    {% if debug or login_enabled %}
+    {% has_model_backend as model_backend_enabled %}
+    {% if model_backend_enabled %}
         {{ block.super }}
     {% endif %}
     <form action="{% ad_backend %}" method="post">

@@ -1,4 +1,8 @@
-Release 1.12.1
+Release 1.13.0
+------------------------------
+* admin login form shown when a ModelBackend is configured in AUTHENTICATION_BACKENDS (replaces LOGIN_ENABLED setting)
+
+Release 1.12.2
 ------------------------------
 * fix user_details pipeline: guard against None first_name/last_name from Azure AD
 
