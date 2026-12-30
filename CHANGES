@@ -1,3 +1,7 @@
+Release 1.14.0
+------------------------------
+* added PermissionsBackend: answers permission checks without allowing password login
+
 Release 1.13.0
 ------------------------------
 * admin login form shown when a ModelBackend is configured in AUTHENTICATION_BACKENDS (replaces LOGIN_ENABLED setting)
