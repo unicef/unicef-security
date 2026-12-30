@@ -34,3 +34,18 @@ class SuperuserModelBackend(ModelBackend):
 
     def user_can_authenticate(self, user):
         return super().user_can_authenticate(user) and user.is_staff and user.is_superuser
+
+
+class PermissionsBackend(ModelBackend):
+    """Answer permission checks from users' groups and permissions, without letting anyone log in by password.
+
+    The Azure backends know nothing about permissions. Without a backend that does, every user
+    who is not a superuser has none.
+    """
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        return None
+
+    # ModelBackend checks the password here on its own, without calling authenticate().
+    async def aauthenticate(self, request, username=None, password=None, **kwargs):
+        return None

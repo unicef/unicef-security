@@ -13,3 +13,16 @@ An extension of `social_core.backends.azuread_tenant.AzureADTenantOAuth2` that a
 ## SuperuserModelBackend
 
 An extension of `django.contrib.auth.backends.ModelBackend` that restricts database (username/password) login to users who are both staff and superusers. Non-privileged users must authenticate through SSO instead.
+
+## PermissionsBackend
+
+An extension of `django.contrib.auth.backends.ModelBackend` that answers permission checks from users' groups and permissions, but never logs anyone in. Use it when Azure is the only way to log in: the Azure backends don't answer permission checks, so without it every user who is not a superuser has no permissions.
+
+```python
+AUTHENTICATION_BACKENDS = (
+    "social_core.backends.azuread_tenant.AzureADTenantOAuth2",
+    "unicef_security.backends.PermissionsBackend",
+)
+```
+
+It does not make the password form appear on the admin login page.

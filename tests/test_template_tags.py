@@ -22,6 +22,11 @@ def test_has_model_backend_false():
     assert has_model_backend() is False
 
 
+@override_settings(AUTHENTICATION_BACKENDS=("unicef_security.backends.PermissionsBackend",))
+def test_has_model_backend_ignores_permissions_backend():
+    assert has_model_backend() is False
+
+
 @override_settings(AUTHENTICATION_BACKENDS=("django.contrib.auth.backends.ModelBackend",))
 def test_has_model_backend_default():
     assert has_model_backend() is True

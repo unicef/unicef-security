@@ -2,14 +2,33 @@ import os
 from unittest.mock import patch
 
 import pytest
+from asgiref.sync import async_to_sync
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import Permission
 from jwt import DecodeError
 from social_core.backends.azuread_tenant import AzureADTenantOAuth2
 from social_core.exceptions import AuthResponseError
 
-from unicef_security.backends import UNICEFAzureADTenantOAuth2Ext
+from unicef_security.backends import PermissionsBackend, UNICEFAzureADTenantOAuth2Ext
 
-from .factories import SuperUserFactory, UserFactory
+from .factories import GroupFactory, SuperUserFactory, UserFactory
+
+
+@pytest.fixture
+def azure_only_backends(settings):
+    settings.AUTHENTICATION_BACKENDS = (
+        "social_core.backends.azuread_tenant.AzureADTenantOAuth2",
+        "unicef_security.backends.PermissionsBackend",
+    )
+
+
+@pytest.fixture
+def user_with_permissions():
+    """User who may view groups through their own permissions and add them through a group."""
+    user = UserFactory()
+    user.user_permissions.add(Permission.objects.get(codename="view_group"))
+    user.groups.add(GroupFactory(permissions=[Permission.objects.get(codename="add_group")]))
+    return user
 
 
 @patch("unicef_security.backends.jwt.decode")
@@ -86,3 +105,21 @@ def test_regular_user_cannot_authenticate() -> None:
 def test_wrong_password_cannot_authenticate() -> None:
     user = SuperUserFactory()
     assert authenticate(username=user.username, password="invalid") is None
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "log_in",
+    [PermissionsBackend().authenticate, async_to_sync(PermissionsBackend().aauthenticate)],
+    ids=["sync", "async"],
+)
+def test_permissions_backend_rejects_a_correct_password(log_in) -> None:
+    user = SuperUserFactory()
+    assert log_in(None, username=user.username, password="password") is None
+
+
+@pytest.mark.django_db
+def test_permissions_backend_answers_permission_checks(azure_only_backends, user_with_permissions) -> None:
+    assert user_with_permissions.has_perm("auth.view_group")
+    assert user_with_permissions.has_perm("auth.add_group")
+    assert not user_with_permissions.has_perm("auth.delete_group")
